@@ -18,5 +18,19 @@ export function getWebGLContext(
   }
 
   const canvas = window.document.createElement('canvas');
-  return canvas.getContext('webgl', attributes) ?? undefined;
+  const context = canvas.getContext('webgl', attributes) ?? undefined;
+
+  if (
+    !context &&
+    window.self !== window.top &&
+    navigator.userAgent.includes('Firefox/')
+  ) {
+    console.warn(
+      'detect-gpu: WebGL context creation failed in a Firefox iframe. ' +
+        'Firefox anti-fingerprinting or iframe restrictions may disable WebGL; ' +
+        'provide a non-WebGL fallback. See https://github.com/pmndrs/detect-gpu/issues/64'
+    );
+  }
+
+  return context;
 }
